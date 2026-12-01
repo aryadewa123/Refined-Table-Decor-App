@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F7F5F0;
+    color: #1A1916;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom subtle scrollbar for comfortable ribbon & drawer scrolling */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Clean custom range thumb for the 3D Bloom Unfurl slider */
+#hero-bloom-unfurl-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #FAF8F4;
+  border: 2px solid #C43C32;
+  box-shadow: 0 1px 4px rgba(26, 25, 22, 0.28);
+  transition: transform 0.16s ease, border-color 0.2s ease;
+}
+#hero-bloom-unfurl-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+#hero-bloom-unfurl-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #FAF8F4;
+  border: 2px solid #C43C32;
+  box-shadow: 0 1px 4px rgba(26, 25, 22, 0.28);
+}
+
+/* Dedicated A4 print layout for Decor Brief PDF export */
+@page {
+  size: A4 portrait;
+  margin: 14mm 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.45 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  header,
+  nav,
+  footer.app-footer,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #decor-brief-print-sheet {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    opacity: 1 !important;
+  }
+
+  #decor-brief-print-sheet * {
+    opacity: 1 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+

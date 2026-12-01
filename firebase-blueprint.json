@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated atelier crew member root record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII contact record for the authenticated crew member.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "ShiftRecapDoc": {
+      "title": "ShiftRecapDoc",
+      "description": "Table decor shift tally synced to Firestore for real-time crew access.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tableCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "zone": {
+          "type": "string",
+          "enum": [
+            "Grand Conservatory",
+            "Courtyard Terrace",
+            "Glasshouse Pavilion",
+            "Velvet Alcove"
+          ]
+        },
+        "leadWorker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "shiftTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "scheduledDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "period": {
+          "type": "string",
+          "enum": ["today", "week", "month"]
+        },
+        "floralRecipe": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "stemCount": {
+          "type": "integer"
+        },
+        "hoursLogged": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["verified", "in_setup", "ready", "needs_attention"]
+        },
+        "linens": {
+          "type": "integer"
+        },
+        "chargers": {
+          "type": "integer"
+        },
+        "tapers": {
+          "type": "integer"
+        },
+        "vessels": {
+          "type": "integer"
+        },
+        "stemware": {
+          "type": "integer"
+        },
+        "damagedCount": {
+          "type": "integer"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "tableCode",
+        "title",
+        "zone",
+        "leadWorker",
+        "shiftTime",
+        "scheduledDate",
+        "period",
+        "floralRecipe",
+        "stemCount",
+        "hoursLogged",
+        "status",
+        "linens",
+        "chargers",
+        "tapers",
+        "vessels",
+        "stemware",
+        "damagedCount",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomPropDoc": {
+      "title": "CustomPropDoc",
+      "description": "Photo-generated 3D decor prop metadata saved by a crew member.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "vessel",
+            "candleholder",
+            "glassware",
+            "plateware",
+            "floral_bowl",
+            "sculpture"
+          ]
+        },
+        "materialFinish": {
+          "type": "string",
+          "enum": [
+            "ceramic",
+            "glass",
+            "brushed_metal",
+            "matte_stone",
+            "wood",
+            "fabric"
+          ]
+        },
+        "primaryColorHex": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "secondaryColorHex": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "positionX": {
+          "type": "number"
+        },
+        "positionZ": {
+          "type": "number"
+        },
+        "rotationY": {
+          "type": "number"
+        },
+        "scaleFactor": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "name",
+        "category",
+        "materialFinish",
+        "primaryColorHex",
+        "secondaryColorHex",
+        "positionX",
+        "positionZ",
+        "rotationY",
+        "scaleFactor",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Root crew member profile (non-PII)."
+    },
+    "/users/{userId}/private/{infoId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-only PII document storing verified email."
+    },
+    "/users/{userId}/recaps/{recapId}": {
+      "schema": { "$ref": "#/entities/ShiftRecapDoc" },
+      "description": "Worker shift recap documents scoped to the owning user."
+    },
+    "/users/{userId}/props/{propId}": {
+      "schema": { "$ref": "#/entities/CustomPropDoc" },
+      "description": "Custom photo-generated 3D table prop placements."
+    }
+  }
+}

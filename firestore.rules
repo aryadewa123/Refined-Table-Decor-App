@@ -1,0 +1,222 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+    }
+
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidShiftRecap(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'tableCode', 'title', 'zone', 'leadWorker',
+          'shiftTime', 'scheduledDate', 'period', 'floralRecipe', 'stemCount', 'hoursLogged',
+          'status', 'linens', 'chargers', 'tapers', 'vessels', 'stemware',
+          'damagedCount', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'tableCode', 'title', 'zone', 'leadWorker',
+          'shiftTime', 'scheduledDate', 'period', 'floralRecipe', 'stemCount', 'hoursLogged',
+          'status', 'linens', 'chargers', 'tapers', 'vessels', 'stemware',
+          'damagedCount', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.tableCode is string && data.tableCode.size() >= 1 && data.tableCode.size() <= 32
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.zone in ['Grand Conservatory', 'Courtyard Terrace', 'Glasshouse Pavilion', 'Velvet Alcove']
+        && data.leadWorker is string && data.leadWorker.size() >= 1 && data.leadWorker.size() <= 80
+        && data.shiftTime is string && data.shiftTime.size() >= 1 && data.shiftTime.size() <= 64
+        && data.scheduledDate is string && data.scheduledDate.size() == 10 && data.scheduledDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.period in ['today', 'week', 'month']
+        && data.floralRecipe is string && data.floralRecipe.size() >= 1 && data.floralRecipe.size() <= 240
+        && data.stemCount is int && data.stemCount >= 0 && data.stemCount <= 10000
+        && (data.hoursLogged is int || data.hoursLogged is float) && data.hoursLogged >= 0 && data.hoursLogged <= 72
+        && data.status in ['verified', 'in_setup', 'ready', 'needs_attention']
+        && data.linens is int && data.linens >= 0 && data.linens <= 2000
+        && data.chargers is int && data.chargers >= 0 && data.chargers <= 2000
+        && data.tapers is int && data.tapers >= 0 && data.tapers <= 2000
+        && data.vessels is int && data.vessels >= 0 && data.vessels <= 2000
+        && data.stemware is int && data.stemware >= 0 && data.stemware <= 2000
+        && data.damagedCount is int && data.damagedCount >= 0 && data.damagedCount <= 500
+        && data.notes is string && data.notes.size() <= 600
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomProp(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'name', 'category', 'materialFinish',
+          'primaryColorHex', 'secondaryColorHex', 'positionX', 'positionZ',
+          'rotationY', 'scaleFactor', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'name', 'category', 'materialFinish',
+          'primaryColorHex', 'secondaryColorHex', 'positionX', 'positionZ',
+          'rotationY', 'scaleFactor', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.category in ['vessel', 'candleholder', 'glassware', 'plateware', 'floral_bowl', 'sculpture']
+        && data.materialFinish in ['ceramic', 'glass', 'brushed_metal', 'matte_stone', 'wood', 'fabric']
+        && data.primaryColorHex is string && data.primaryColorHex.size() >= 4 && data.primaryColorHex.size() <= 12
+        && data.secondaryColorHex is string && data.secondaryColorHex.size() >= 4 && data.secondaryColorHex.size() <= 12
+        && (data.positionX is int || data.positionX is float) && data.positionX >= -5 && data.positionX <= 5
+        && (data.positionZ is int || data.positionZ is float) && data.positionZ >= -5 && data.positionZ <= 5
+        && (data.rotationY is int || data.rotationY is float) && data.rotationY >= -10 && data.rotationY <= 10
+        && (data.scaleFactor is int || data.scaleFactor is float) && data.scaleFactor >= 0.2 && data.scaleFactor <= 3
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+      allow delete: if false;
+
+      match /private/{infoId} {
+        allow get: if isValidId(userId) && isValidId(infoId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && isValidId(infoId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(infoId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /recaps/{recapId} {
+        allow get: if isValidId(userId) && isValidId(recapId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(recapId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && isValidShiftRecap(incoming())
+          && incoming().id == recapId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(recapId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && isValidShiftRecap(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'tableCode', 'title', 'zone', 'leadWorker', 'shiftTime', 'scheduledDate', 'period',
+              'floralRecipe', 'stemCount', 'hoursLogged', 'status', 'linens',
+              'chargers', 'tapers', 'vessels', 'stemware', 'damagedCount',
+              'notes', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(recapId) && isOwner(userId) && parentUserExists(userId);
+      }
+
+      match /props/{propId} {
+        allow get: if isValidId(userId) && isValidId(propId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isOwner(userId) && existing().ownerUid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(propId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && isValidCustomProp(incoming())
+          && incoming().id == propId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(propId)
+          && isOwner(userId)
+          && parentUserExists(userId)
+          && isValidCustomProp(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'positionX', 'positionZ', 'rotationY', 'scaleFactor', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(propId) && isOwner(userId) && parentUserExists(userId);
+      }
+    }
+  }
+}
